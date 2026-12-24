@@ -198,6 +198,4 @@ The first V3.2 boards are planned with R8 = 1.3 MΩ. The next version uses 1.2 M
 | `museum.html` | The museum of failed designs |
 | `images/` | Board pictures, diagrams and the simulation plot |
 
-The real Q1 and Q2 have no centre lead, although the pictures show one.
-
 The schematic, board layout, parts list, factory files and simulation files are not published here. The V1.1 model is still in this repository's history.
