@@ -17,7 +17,7 @@
       --accent:    #00d4ff;
       --accent2:   #ff6b35;
       --text:      #c8d8e8;
-      --muted:     #4a6070;
+      --muted:     #8ba1b3;
       --mono:      'Share Tech Mono', monospace;
       --sans:      'Barlow', sans-serif;
     }
@@ -147,7 +147,7 @@
     /* ── specs grid ── */
     .specs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 1px;
       background: var(--border);
       border: 1px solid var(--border);
@@ -230,6 +230,30 @@
       from { opacity: 0; transform: translateY(16px); }
       to   { opacity: 1; transform: translateY(0); }
     }
+  
+    /* ── added for V3.2 ── */
+    .notice { border: 1px solid var(--accent2); border-radius: 6px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; line-height: 1.6; font-size: 0.95rem; background: var(--surface); }
+    .notice strong { color: #fff; }
+    .description { font-size: 0.95rem; }
+    .description h2 { font-size: 0.85rem; }
+    .description ol, .description ul { padding-left: 1.3rem; }
+    .description li + li { margin-top: 0.5rem; }
+    .description strong { color: #fff; font-weight: 600; }
+    .description * + ul, .description * + ol, .description ul + p, .description * + .scroll { margin-top: 0.75rem; }
+    .description img { width: 100%; height: auto; display: block; border-radius: 4px; background: #fff; }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+    .scroll { overflow-x: auto; }
+    .scroll + p { margin-top: 0.75rem; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    tr.good td { color: #fff; font-weight: 600; }
+    .chip, .spec-label, footer span { font-size: 0.75rem; }
+    .description a, footer a { text-decoration: underline; }
+    .caption { color: var(--muted); font-size: 0.85rem; padding: 0.7rem 1.1rem; border-top: 1px solid var(--border); }
+    @media (max-width: 600px) { model-viewer { height: 360px; } }
+    @media (prefers-reduced-motion: reduce) { .wrap { animation: none; } }
   </style>
 </head>
 <body>
@@ -237,101 +261,131 @@
 
   <header>
     <div>
-      <div class="badge">// PCB Design Project</div>
+      <div class="badge">// PCB Design Project · V3.2</div>
       <h1>STI <span>Thermal</span> Switch<br>Redesign</h1>
       <p class="subtitle">
-        Adjustable temperature sensing for freeze protection —
-        a fail-safe electronic switch with no-neutral 2-wire design.
+        A small two-wire electronic switch for freeze protection. It drops out a
+        120&nbsp;V relay when it gets cold, and its trip temperature is adjustable.
       </p>
       <div class="chips">
         <span class="chip">KiCad</span>
-        <span class="chip">120VAC</span>
-        <span class="chip">TRIAC Control</span>
-        <span class="chip">2-Wire</span>
-        <span class="chip hot">No Neutral Required</span>
+        <span class="chip">120 VAC</span>
+        <span class="chip">MOSFET switch</span>
+        <span class="chip">2-wire</span>
+        <span class="chip hot">No neutral required</span>
       </div>
     </div>
   </header>
 
-  <!-- ── 3D Viewer ── -->
+  <main>
+
+  <p class="notice"><strong>Simulated, not built yet.</strong> Every number here is calculated or simulated, not measured.
+  The V1.1 design shown here before does not work, so please don't build it. This is a mains circuit, and every part of the board is live.</p>
+
   <div class="viewer-card">
     <div class="viewer-toolbar">
-      <span class="viewer-label">⬡ Interactive 3D Model</span>
-      <span class="viewer-hint">drag to rotate · scroll to zoom</span>
+      <span class="viewer-label">Interactive 3D model</span>
+      <span class="viewer-hint">drag to rotate · scroll or pinch to zoom</span>
     </div>
     <model-viewer
-      src="board.glb"
-      alt="STI Thermal Switch PCB 3D model"
-      auto-rotate
-      auto-rotate-delay="1000"
-      rotation-per-second="20deg"
+      src="board.glb?v=3.2"
+      alt="3D model of the V3.2 thermal switch board"
       camera-controls
       shadow-intensity="0.8"
       shadow-softness="0.5"
       exposure="1.1"
-      camera-orbit="30deg 70deg auto"
-      min-camera-orbit="auto auto 5%"
-      max-camera-orbit="auto auto 200%"
+      camera-orbit="0deg 40deg auto"
+      min-camera-orbit="auto 0deg 5%"
+      max-camera-orbit="auto 180deg 200%"
       interaction-prompt="auto"
-    ></model-viewer>
+    ><img slot="poster" src="images/top.png" alt="Top of the V3.2 board" style="width:100%;height:100%;object-fit:contain"></model-viewer>
+    <p class="caption">The two wire tabs (J1, J2) are not shown, and the real Q1 and Q2 have no centre lead.</p>
   </div>
 
-  <!-- ── Key Specs ── -->
   <div class="specs">
-    <div class="spec">
-      <div class="spec-label">Supply Voltage</div>
-      <div class="spec-value accent">120 VAC</div>
-    </div>
-    <div class="spec">
-      <div class="spec-label">Configuration</div>
-      <div class="spec-value">2-Wire Series</div>
-    </div>
-    <div class="spec">
-      <div class="spec-label">Control Device</div>
-      <div class="spec-value">Z0103MN TRIAC</div>
-    </div>
-    <div class="spec">
-      <div class="spec-label">Logic Supply</div>
-      <div class="spec-value accent">5.1 V DC</div>
-    </div>
-    <div class="spec">
-      <div class="spec-label">Quiescent Current</div>
-      <div class="spec-value">0.33 mA</div>
-    </div>
-    <div class="spec">
-      <div class="spec-label">Sensor</div>
-      <div class="spec-value">NTC Thermistor</div>
-    </div>
-    <div class="spec">
-      <div class="spec-label">Comparator</div>
-      <div class="spec-value">TLV3691</div>
-    </div>
+    <div class="spec"><div class="spec-label">Supply</div><div class="spec-value accent">120 VAC, 2-wire</div></div>
+    <div class="spec"><div class="spec-label">Opens (alarm)</div><div class="spec-value accent2">about 40 °F</div></div>
+    <div class="spec"><div class="spec-label">Closes again</div><div class="spec-value">about 60 °F</div></div>
+    <div class="spec"><div class="spec-label">Coil when cold</div><div class="spec-value accent">about 3 V, 0.11 mA</div></div>
+    <div class="spec"><div class="spec-label">Coil when warm</div><div class="spec-value">about 120 V, 11.7 mA</div></div>
+    <div class="spec"><div class="spec-label">Rated load</div><div class="spec-value">100 mA resistive, or this 11.7 mA relay</div></div>
+    <div class="spec"><div class="spec-label">Switch</div><div class="spec-value">2 × 600 V MOSFET</div></div>
+    <div class="spec"><div class="spec-label">Board</div><div class="spec-value">about 30 × 22 mm</div></div>
   </div>
 
-  <!-- ── Description ── -->
-  <div class="description">
-    <h2>// How It Works</h2>
-    <p>
-      A 2-wire device wired in series with a 120VAC relay coil. It monitors temperature
-      and controls whether the relay energizes. When warm (above setpoint), the TRIAC fires
-      and the relay pulls in. When cold (below setpoint), the TRIAC stays off and the relay
-      drops out, energizing the heater.
-    </p>
-    <p>
-      The entire electronics rail is powered via a capacitive dropper (C2, X2 rated) —
-      no neutral wire needed. The TRIAC's own latching delay window (~0.75ms per half-cycle)
-      is used as a deliberate charging window for the storage capacitor C3, keeping the 5V
-      rail maintained even when the TRIAC is conducting.
-    </p>
-    <p>
-      BSS131 MOSFETs block the AC-coupled
-      gate drive in both polarities when the comparator output is high.
+  <section class="description">
+    <h2>What it does</h2>
+    <p>The switch sits in series with a relay coil. When it is warm the switch is closed and the relay stays pulled in.
+    When it cools to about 40&nbsp;°F the switch opens and the relay drops out, which is the alarm. It closes again at about 60&nbsp;°F.
+    Losing power or breaking a wire also drops the relay out.</p>
+    <figure class="scroll"><img src="images/simulation-result.png" width="1500" height="1300" loading="lazy" alt="Simulated plot: the relay coil goes from 120 V to about 3 V when the sensor cools below 40 °F, and back to 120 V above 60 °F"></figure>
+    <p>K-2 in the plot is the relay this switch controls (120&nbsp;VAC, 4430&nbsp;Ω coil).</p>
+  </section>
+
+  <section class="description">
+    <h2>The hard part</h2>
+    <p>With no neutral wire, the board can only power itself through the relay coil it is switching. If it takes too much current
+    while open, the relay never lets go: this one is only sure to drop out below <strong>18&nbsp;V</strong>. While closed, there is almost no voltage left to run on.</p>
+  </section>
+
+  <section class="description">
+    <h2>How V3.2 works</h2>
+    <ol>
+      <li><strong>Main switch (Q1, Q2):</strong> two 600&nbsp;V MOSFETs back to back block both halves of the AC wave. No capacitor bridges the switch to feed the coil.</li>
+      <li><strong>Supply while open (Q3, D3):</strong> a depletion-mode MOSFET passes only the current the circuit uses, so the coil sees about 0.11&nbsp;mA.</li>
+      <li><strong>Supply while closed (C1, C2):</strong> the board runs from its capacitors. At about 8&nbsp;V it opens the switch for a brief moment inside one AC cycle, recharges, and closes again.</li>
+      <li><strong>Sensing (RT1, RV1, U1):</strong> a very low power comparator watches a thermistor. The trimmer sets the trip point, and R5 sets the gap between opening and closing.</li>
+      <li><strong>Cold overrides the supply check (D5):</strong> when it is cold, the gate is pulled low even if the supply check says on. A failed part can still leave the relay energized.</li>
+    </ol>
+  </section>
+
+  <section class="description">
+    <h2>The board</h2>
+    <div class="pair">
+      <figure><img src="images/top.png" width="1376" height="1064" loading="lazy" alt="Top of the board, with the trimmer RV1 at the upper right"><figcaption>Top. RV1 is the trimmer.</figcaption></figure>
+      <figure><img src="images/bottom.png" width="1376" height="1064" loading="lazy" alt="Bottom of the board, with the sensor RT1 at the top"><figcaption>Bottom. RT1 is the temperature sensor.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="description">
+    <h2>Why the older versions failed</h2>
+    <p>This is what each version leaves on the relay coil when it is cold. It needs to be under 18&nbsp;V.
+    The older boards used a TRIAC (an AC switch that stays on once triggered) as the main switch.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Version</th><th>Coil when cold</th><th>What was wrong</th></tr></thead>
+      <tbody>
+        <tr><td>Early drafts</td><td>about 244 V</td><td>The supply capacitor feeds the coil and resonates with it</td></tr>
+        <tr><td>V1.0</td><td>about 157 V</td><td>Same, with a 0.82 µF capacitor</td></tr>
+        <tr><td>V1.1</td><td>about 119 V</td><td>The MOSFETs that trigger the TRIAC were not tied to ground, so the TRIAC kept firing</td></tr>
+        <tr><td>V1.2</td><td>about 117 V</td><td>Supply current ran backwards through a MOSFET and fired the TRIAC</td></tr>
+        <tr><td>V1.3</td><td>about 67 V</td><td>Two pads had no copper connection, so it never switched</td></tr>
+        <tr><td>Rev 2_1</td><td>about 67 V</td><td>One switch pin not connected, and its drive was too weak</td></tr>
+        <tr class="good"><td>V3.2</td><td>about 3 V</td><td>Drops out</td></tr>
+      </tbody>
+    </table></div>
+    <p>The versions before V3 shared one mistake: the board's supply was a capacitor in series with the relay coil, so current flowed through the coil even with the switch open.</p>
+  </section>
+
+  <section class="description">
+    <h2>Before anyone uses it</h2>
+    <ul>
+      <li>It still needs a bench test, an insulation test and a real cold test.</li>
+      <li>It must always have a load in series. Never connect it straight across the line.</li>
+      <li>Wire it on the hot side, after a fuse, and do not add a snubber across it.</li>
+      <li>It needs conformal coating and insulation from the metal it is mounted on, and that metal must be earthed.</li>
+      <li>The sensor RT1 must press into the thermal pad. If it doesn't, the alarm can come far too late or never.</li>
+      <li>The trimmer is live. Turn it only with the power off or on an isolated 24&nbsp;V supply.</li>
+      <li>The relay may click once at power-up when cold, while the capacitors charge.</li>
+      <li>It is a control, not a certified safety device. Some faults can leave the relay energized, so test it cold at least once a year.</li>
+    </ul>
+    <p>The <a href="https://github.com/Jgh163/STI-Thermal-Switch-Redesign#readme">README on GitHub</a> has the full explanation.</p>
+  </section>
+
+  </main>
 
   <footer>
     <span>Jgh163 · STI-Thermal-Switch-Redesign</span>
-    <span>
-      <a href="https://github.com/Jgh163/STI-Thermal-Switch-Redesign">GitHub Repo ↗</a>
-    </span>
+    <span><a href="https://github.com/Jgh163/STI-Thermal-Switch-Redesign">GitHub repo</a></span>
   </footer>
 
 </div>
