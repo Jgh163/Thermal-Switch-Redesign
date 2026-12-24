@@ -1,4 +1,4 @@
-# STI Thermal Switch Redesign
+# Thermal Switch Redesign
 
 A small two-wire electronic thermal switch for freeze protection. It replaces a mechanical thermal switch, sits in series with a 120 VAC relay coil, and needs no neutral and no separate power supply. The trip temperature is adjustable.
 
