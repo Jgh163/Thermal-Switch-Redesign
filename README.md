@@ -2,11 +2,17 @@
 
 A small two-wire electronic thermal switch for freeze protection. It replaces a mechanical thermal switch, sits in series with a 120 VAC relay coil, and needs no neutral and no separate power supply. The trip temperature is adjustable.
 
+<a href="https://jgh163.github.io/STI-Thermal-Switch-Redesign/"><img src="images/board-3d.png" width="560" alt="The V3.2 board in 3D, with the two upright wire tabs J1 and J2 at the front"></a>
+
 **[View the board in 3D](https://jgh163.github.io/STI-Thermal-Switch-Redesign/)** (drag to rotate, scroll or pinch to zoom)
 
-| Top | Bottom (the temperature sensor is RT1) |
-|---|---|
-| ![Top of the V3.2 board](images/top.png) | ![Bottom of the V3.2 board](images/bottom.png) |
+**Top**, with the wire tabs J1 and J2, and the blue trimmer RV1:
+
+<img src="images/top.png" width="440" alt="Top of the V3.2 board">
+
+**Bottom**, with the temperature sensor RT1:
+
+<img src="images/bottom.png" width="440" alt="Bottom of the V3.2 board">
 
 > **Status: V3.2 is designed, simulated and rule-checked. It has not been built or tested on real hardware yet.**
 > Every voltage and current on this page is calculated or simulated, not measured.
@@ -20,10 +26,7 @@ A small two-wire electronic thermal switch for freeze protection. It replaces a 
 
 The switch and the relay coil are wired in series across the 120 V line:
 
-```mermaid
-flowchart LR
-    H[120 V hot] --> F[Fuse] --> S[This switch] --> K[Relay coil] --> N[Neutral]
-```
+![The parts in order: 120 V hot, fuse, this switch, relay coil, neutral](images/wiring.png)
 
 | Sensor | Switch | Relay coil gets | Result |
 |---|---|---|---|
@@ -49,20 +52,7 @@ Every version before V3 got the first one wrong.
 
 ## How V3.2 works
 
-```mermaid
-flowchart TD
-    AC["Two AC wires: J1 and J2"] --> SW["Main switch: Q1 + Q2"]
-    AC --> R["D1, D2, R1: rectifier"]
-    R --> REG["Q3 + D3: low-current supply"]
-    REG --> VDD["C1, C2: stored supply, about 8 to 12.5 V"]
-    VDD --> T["U1, first half: is it cold?"]
-    RT["RT1 sensor + RV1 trimmer"] --> T
-    VDD --> V["U1, second half: is the supply high enough?"]
-    REF["U2: 1.25 V reference"] --> V
-    T -- "cold: pull gate low, through D5" --> G["Gate of Q1 and Q2"]
-    V -- "supply OK: gate high, through R11" --> G
-    G --> SW
-```
+![How the parts connect. The rectifier and low-current supply charge C1 and C2. One half of U1 checks the temperature and pulls the gate low when it is cold. The other half pulls the gate high when the supply is high enough. The gate controls the main switch, Q1 and Q2.](images/circuit.png)
 
 1. **Main switch (Q1, Q2).** Two 600 V MOSFETs back to back, with their sources joined to the board's own ground. When their gate is low they block both halves of the AC wave. No capacitor bridges the switch to feed the coil.
 2. **Supply while open (D1, D2, R1, Q3, D3).** Q3 is a 450 V depletion-mode MOSFET (one that is on until its gate is pulled negative). It keeps C1 and C2 at about 12.5 V. It only passes the current the circuit uses, so the coil sees about 0.11 mA.
@@ -112,7 +102,7 @@ The trimmer is live at 120 V in use. Turn it only with the power off or on the i
 
 The relay needs less than 18 V to be sure of letting go. Every board before V3 powered itself through a capacitor, C2, in series with the relay coil. Its current flowed through the coil whether the switch was open or closed.
 
-![With the switch open, the old boards still fed the relay coil through capacitor C2. V3.2 only passes about 0.11 mA, so the relay lets go.](images/museum/fatal-path.svg)
+![With the switch open, the old boards still fed the relay coil through capacitor C2. V3.2 only passes about 0.11 mA, so the relay lets go.](images/museum/fatal-path.png)
 
 Three of the parts below need a word of explanation. A photorelay is a solid-state switch turned on by light. A TRIAC is an AC switch that, once triggered, stays on until the current next drops to zero. An optotriac is a TRIAC triggered by light.
 
@@ -126,11 +116,11 @@ C2 still feeds the relay coil when the photorelay is open. C2 and the coil also 
 
 ### 2. V1.0: the big capacitor
 
-<img src="images/museum/v1-0.png" width="420" alt="Top of the V1.0 board with the outline of capacitor C2 marked. It covers about half of the board.">
+<img src="images/museum/v1-0.png" width="420" alt="Top of the V1.0 board with capacitor C2 marked. It covers about half of the board.">
 
 26 to 27 March 2026. Laid out, never made. **Relay when cold: about 157 V.**
 
-The photorelay opens as it should, but C2 sits across it and carries about 15 mA into the coil. That is more than the relay's normal 11.7 mA. Marked: the outline of C2, the capacitor that kept the relay on.
+The photorelay opens as it should, but C2 sits across it and carries about 15 mA into the coil. That is more than the relay's normal 11.7 mA. Marked: C2, the capacitor that kept the relay on.
 
 ### 3. V1.1: the transistors with no ground
 
@@ -174,7 +164,7 @@ R11 was only 10 kΩ. If the comparator U1 is as weak as its datasheet allows, it
 
 V3.0, the same circuit without the trimmer, had the same R11 fault and was also replaced before it was made. Please don't build any of these.
 
-These results come from tracing the circuits and copper in the design files, and from simulation. The old boards were not measured. Some parts, including Q1 and Q2 on V1.1 and V1.2, are missing from the pictures because their 3D models are no longer available.
+These results come from tracing the circuits and copper in the design files, and from simulation. The old boards were not measured. In the Rev 2_1 picture the chips are generic shapes of about the right size, because their own 3D models are no longer available.
 
 ## How V3.2 was checked
 
@@ -204,9 +194,9 @@ The first V3.2 boards are planned with R8 = 1.3 MΩ. The next version uses 1.2 M
 | File | What it is |
 |---|---|
 | `index.html` | The web page with the 3D viewer |
-| `board.glb` | 3D model of V3.2 (the two wire tabs are not shown) |
+| `board.glb` | 3D model of V3.2 |
 | `museum.html` | The museum of failed designs |
-| `images/` | Board pictures and the simulation plot |
+| `images/` | Board pictures, diagrams and the simulation plot |
 
 The real Q1 and Q2 have no centre lead, although the pictures show one.
 
