@@ -31,15 +31,15 @@ The switch and the relay coil are wired in series across the 120 V line:
 | Sensor | Switch | Relay coil gets | Result |
 |---|---|---|---|
 | Warms past about 60 °F | closes | about 120 V, 11.7 mA | relay pulls in: normal |
-| Cools to about 40 °F | opens | about 3 V, 0.11 mA | relay drops out: **alarm** |
+| Cools to about 40 °F | opens | only about 0.11 mA | relay drops out: **alarm** |
 
 Losing power or breaking a wire also drops the relay out, so those faults raise the alarm. Some faults inside the board can still hold the relay on (see [Limits](#limits)).
 
-Between 40 °F and 60 °F the switch keeps its last state, so it doesn't chatter. After a power cut of about 1.2 seconds or more in that range, it normally restarts open (alarm) and stays open until 60 °F, but that is not guaranteed.
+Between 40 °F and 60 °F the switch keeps its last state, so it doesn't chatter. After a power cut in that range it can come back either way: closed as before, or open (alarm) until 60 °F. If it was closed, simulated cuts of up to a second came back closed. Below 40 °F it ends open.
 
-![Simulated plot: the relay coil goes from 120 V to about 3 V when the sensor cools below 40 °F, and back to 120 V above 60 °F](images/simulation-result.png)
+![Simulated plot: the relay coil current drops from 11.73 mA to 0.11 mA when the sensor cools below 40 °F, and returns above 60 °F](images/simulation-result.png)
 
-K-2 in the plot is the relay this switch controls: a Schneider 782XBXM4L-120A with a 120 VAC, 4430 Ω coil. All coil figures on this page are for that relay. For any other relay, check its release voltage and work out the cold coil voltage again.
+K-2 in the plot is the relay this switch controls: a Schneider 782XBXM4L-120A with a 120 VAC, 4430 Ω coil. All coil figures on this page are for that relay. For any other relay, check its release voltage and work out the cold coil current again.
 
 ## The hard part
 
@@ -55,7 +55,7 @@ Every version before V3 got the first one wrong.
 ![How the parts connect. The rectifier and low-current supply charge C1 and C2. One half of U1 checks the temperature and pulls the gate low when it is cold. The other half pulls the gate high when the supply is high enough. The gate controls the main switch, Q1 and Q2.](images/circuit.png)
 
 1. **Main switch (Q1, Q2).** Two 600 V MOSFETs back to back, with their sources joined to the board's own ground. When their gate is low they block both halves of the AC wave. No capacitor bridges the switch to feed the coil.
-2. **Supply while open (D1, D2, R1, Q3, D3).** Q3 is a 450 V depletion-mode MOSFET (one that is on until its gate is pulled negative). It keeps C1 and C2 at about 12.5 V. It only passes the current the circuit uses, so the coil sees about 0.11 mA.
+2. **Supply while open (D1, D2, R1, Q3, D3).** Q3 is a 450 V depletion-mode MOSFET (one that is on until its gate is pulled negative). It keeps C1 and C2 at about 12 V. It only passes the current the circuit uses, so the coil sees about 0.11 mA.
 3. **Supply while closed.** The board runs from C1 and C2. When they fall to about 8 V, the second half of U1 opens the switch for a brief moment inside one AC cycle, the capacitors recharge, and it closes again. In simulation the coil still gets 119.8 to 120.0 V. R8 and R9 set the voltage at which the switch may turn on: about 9.2 V with R8 = 1.3 MΩ, or 8.5 V with 1.2 MΩ.
 4. **Temperature sensing (RT1, RV1, U1).** RT1 is an NTC thermistor: its resistance rises as it gets colder. U1 holds two very low power comparators, which switch their output depending on which input is higher. The first compares the thermistor divider with half the supply, so changes in the supply voltage cancel out.
 5. **Hysteresis (R5).** This makes the 20 °F gap between opening and closing.
@@ -70,7 +70,7 @@ Every version before V3 got the first one wrong.
 | Load | the relay above (11.7 mA coil), or a resistive load up to 100 mA. Larger coils are not proven. Not for 1 A |
 | Opens / closes | about 40 °F / 60 °F, once the trimmer is set |
 | Adjustment range (opens at) | about 20 °F to 87 °F. Clockwise is warmer |
-| Coil when open (cold) | about 3 V, 0.11 mA at the 40 °F setting. About 6 V with the trimmer fully clockwise. Calculated worst case about 11 V |
+| Coil when open (cold) | about 0.11 mA at the 40 °F setting, 0.22 mA with the trimmer fully clockwise. Worst case about 0.6 mA. The relay is sure to let go below about 1.25 mA |
 | Coil when closed (warm) | about 120 V, 11.7 mA |
 | Board | about 30 × 22 mm, 2 layers, parts on both sides |
 | Main parts | IPN60R360P7S ×2, DN3545, TLV3702, REF1112, 100 kΩ trimmer |
@@ -158,7 +158,7 @@ The MAX6509 temperature switch chip can only pull its output down, so R10 (100 k
 
 <img src="images/museum/v3-1.png" width="420" alt="Bottom of the V3.1 board with resistor R11 circled.">
 
-December 2026. Caught in review, never made. **Relay when cold: about 3 V with a strong comparator, about 29 V with a typical one if powered up cold, 113 V with a weak one.**
+December 2026. Caught in review, never made. **Relay when cold: almost nothing with a strong comparator, about 29 V with a typical one if powered up cold, 113 V with a weak one.**
 
 R11 was only 10 kΩ. If the comparator U1 is as weak as its datasheet allows, it can't pull the MOSFET gates low against R11, and the relay stays on. V3.2 fixes this with 150 kΩ. Marked: R11, the one resistor that mattered.
 
@@ -168,8 +168,17 @@ These results come from tracing the circuits and copper in the design files, and
 
 ## How V3.2 was checked
 
-- **Circuit simulation** in ngspice: cold, warm, temperature sweeps (sped up to about a second), power cuts, starting at different points of the AC wave, and 102 to 132 V line.
-- **Worst-case parts:** 209 simulated combinations of part tolerances passed.
+- **LTspice, with the part makers' models:** 68 cases, all with the relay releasing when cold and held in when warm. They cover 102 to 132 V line, weak parts, 0 to 60 °C, power-up at different points of the AC wave, power cuts and the full trimmer range. Q3, U2, D1 and D2 use models fitted to their datasheets, because no maker's model was found.
+- **ngspice, with simpler models:** an earlier, separate simulation. The two agree on the numbers that matter:
+
+  | | LTspice | ngspice |
+  |---|---|---|
+  | Coil when warm | 120.0 V, 11.73 mA | 119.75 V, 11.71 mA |
+  | Coil current when cold | 0.11 mA | 0.11 mA |
+  | Opens / closes | 40.0 / 59.6 °F | 39.8 / 60 °F |
+
+  They differ on power cuts of 1.2 to 2 seconds between 40 °F and 60 °F: LTspice came back closed, ngspice came back open.
+- **Worst-case parts:** 209 combinations of part tolerances passed in ngspice.
 - **Worst-case calculation:** 33 conditions the board must meet, such as trip points, supply and part ratings, were checked with parts at their worst. Only 7 rest purely on guaranteed datasheet limits. 22 also use typical data or an assumption, including the one that the relay lets go when cold, and 4 come from simulation. All 33 hold with R8 = 1.2 MΩ. With R8 = 1.3 MΩ, 31 hold: a very unlikely mix of weak parts could leave the relay off when warm, which is the alarm side.
 - **Copper check:** the factory files were traced pad by pad. All 16 nets are complete, with no opens or shorts. The same check finds both missing connections in V1.3.
 - **KiCad rule checks:** no errors, and the schematic matches the board.
@@ -179,7 +188,7 @@ The first V3.2 boards are planned with R8 = 1.3 MΩ. The next version uses 1.2 M
 ## Limits
 
 - **Not proven on hardware.** Test it in this order: isolated 24 V supply, connected both ways round; a 500 V DC insulation test to the mounting metal; only then 120 V, fused and through a GFCI; then a cold, damp test. If you aren't trained to work on mains, have someone who is do it. Get the equipment owner's approval first.
-- **Judge a real board by current and by the relay letting go.** Expect 0.10 to 0.15 mA when cold. The coil voltage reading can vary a lot between meters.
+- **Judge a real board by current and by the relay letting go.** Expect 0.10 to 0.15 mA when cold. Q1 and Q2 also cause short voltage spikes on the coil. They are too brief to hold the relay, but a true-RMS meter could read anywhere from about 2 to 19 V.
 - **Never connect it straight across the line.** There must always be a load in series.
 - **Do not add a snubber across it** (a resistor and capacitor in series). Its leakage could hold the relay in.
 - **Wire it on the hot side**, after a fuse. On the neutral side, leakage to the metal could hold the relay on.

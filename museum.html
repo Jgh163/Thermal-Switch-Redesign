@@ -297,7 +297,7 @@
 
   <section class="description">
     <h2>Voltage left on the relay when cold</h2>
-    <p>The dashed line is 18&nbsp;V. Anything past it can fail to raise the alarm.</p>
+    <p>The dashed line is 18&nbsp;V. Anything past it can fail to raise the alarm. V3.2 also has short spikes on the coil, which are not counted here because they are too brief to hold the relay.</p>
     <div class="bars">
       <span>Early drafts</span><div class="track"><div class="fill" style="width:97.6%"></div><b style="left:97.6%">244 V</b></div>
       <span>V1.0</span><div class="track"><div class="fill" style="width:62.8%"></div><b style="left:62.8%">157 V</b></div>
@@ -306,7 +306,7 @@
       <span>V1.3</span><div class="track"><div class="fill" style="width:26.8%"></div><b style="left:26.8%">67 V</b></div>
       <span>Rev 2_1</span><div class="track"><div class="fill" style="width:26.8%"></div><b style="left:26.8%">67 V</b></div>
       <span>V3.1 (weak part)</span><div class="track"><div class="fill" style="width:45.2%"></div><b style="left:45.2%">113 V</b></div>
-      <span>V3.2</span><div class="track"><div class="fill ok" style="width:1.2%"></div><b style="left:7.8%">3 V</b></div>
+      <span>V3.2</span><div class="track"><div class="fill ok" style="width:0.4%"></div><b style="left:7.8%">1 V</b></div>
     </div>
   </section>
 
@@ -426,7 +426,7 @@
       <p class="no">Exhibit 7 · V3.1</p>
       <h2>The near miss</h2>
       <p class="when">December 2026 · Caught in review, never made</p>
-      <p class="volts">Relay when cold: about 3 V with a strong comparator, about 29 V with a typical one if powered up cold, 113 V with a weak one</p>
+      <p class="volts">Relay when cold: almost nothing with a strong comparator, about 29 V with a typical one if powered up cold, 113 V with a weak one</p>
       <dl>
         <dt>The idea</dt><dd>A new circuit with no supply capacitor feeding the coil. With a strong comparator chip, the relay lets go.</dd>
         <dt>Why it failed</dt><dd>R11 was only 10 kΩ. If the comparator U1 is as weak as its datasheet allows, it can't pull the MOSFET gates low against R11, and the relay stays on. V3.2 fixes this with 150 kΩ.</dd>

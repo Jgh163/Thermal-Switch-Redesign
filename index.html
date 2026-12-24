@@ -306,7 +306,7 @@
     <div class="spec"><div class="spec-label">Supply</div><div class="spec-value accent">120 VAC, 2-wire</div></div>
     <div class="spec"><div class="spec-label">Opens (alarm)</div><div class="spec-value accent2">about 40 °F</div></div>
     <div class="spec"><div class="spec-label">Closes again</div><div class="spec-value">about 60 °F</div></div>
-    <div class="spec"><div class="spec-label">Coil when cold</div><div class="spec-value accent">about 3 V, 0.11 mA</div></div>
+    <div class="spec"><div class="spec-label">Coil when cold</div><div class="spec-value accent">only 0.11 mA</div></div>
     <div class="spec"><div class="spec-label">Coil when warm</div><div class="spec-value">about 120 V, 11.7 mA</div></div>
     <div class="spec"><div class="spec-label">Rated load</div><div class="spec-value">100 mA resistive, or this 11.7 mA relay</div></div>
     <div class="spec"><div class="spec-label">Switch</div><div class="spec-value">2 × 600 V MOSFET</div></div>
@@ -318,8 +318,8 @@
     <p>The switch sits in series with a relay coil. When it is warm the switch is closed and the relay stays pulled in.
     When it cools to about 40&nbsp;°F the switch opens and the relay drops out, which is the alarm. It closes again at about 60&nbsp;°F.
     Losing power or breaking a wire also drops the relay out.</p>
-    <figure class="scroll"><img src="images/simulation-result.png" width="1500" height="1300" loading="lazy" alt="Simulated plot: the relay coil goes from 120 V to about 3 V when the sensor cools below 40 °F, and back to 120 V above 60 °F"></figure>
-    <p>K-2 in the plot is the relay this switch controls (120&nbsp;VAC, 4430&nbsp;Ω coil).</p>
+    <figure class="scroll"><img src="images/simulation-result.png?v=2" width="1500" height="1300" loading="lazy" alt="Simulated plot: the relay coil current drops from 11.73 mA to 0.11 mA when the sensor cools below 40 °F, and returns above 60 °F"></figure>
+    <p>K-2 in the plot is the relay this switch controls (120&nbsp;VAC, 4430&nbsp;Ω coil). The plot comes from LTspice, using the part makers' models where they exist. An earlier ngspice simulation gave the same currents.</p>
   </section>
 
   <section class="description">
