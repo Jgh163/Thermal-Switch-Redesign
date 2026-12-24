@@ -2,9 +2,9 @@
 
 A small two-wire electronic thermal switch for freeze protection. It replaces a mechanical thermal switch, sits in series with a 120 VAC relay coil, and needs no neutral and no separate power supply. The trip temperature is adjustable.
 
-<a href="https://jgh163.github.io/STI-Thermal-Switch-Redesign/"><img src="images/board-3d.png" width="560" alt="The V3.2 board in 3D, with the two upright wire tabs J1 and J2 at the front"></a>
+<a href="https://jgh163.github.io/Thermal-Switch-Redesign/"><img src="images/board-3d.png" width="560" alt="The V3.2 board in 3D, with the two upright wire tabs J1 and J2 at the front"></a>
 
-**[View the board in 3D](https://jgh163.github.io/STI-Thermal-Switch-Redesign/)** (drag to rotate, scroll or pinch to zoom)
+**[View the board in 3D](https://jgh163.github.io/Thermal-Switch-Redesign/)** (drag to rotate, scroll or pinch to zoom)
 
 **Top**, with the wire tabs J1 and J2, and the blue trimmer RV1:
 
@@ -98,7 +98,7 @@ The trimmer is live at 120 V in use. Turn it only with the power off or on the i
 
 ## Museum of failed designs
 
-**[Visit the museum](https://jgh163.github.io/STI-Thermal-Switch-Redesign/museum.html)** for bigger pictures and what each board taught.
+**[Visit the museum](https://jgh163.github.io/Thermal-Switch-Redesign/museum.html)** for bigger pictures and what each board taught.
 
 The relay needs less than 18 V to be sure of letting go. Every board before V3 powered itself through a capacitor, C2, in series with the relay coil. Its current flowed through the coil whether the switch was open or closed.
 
