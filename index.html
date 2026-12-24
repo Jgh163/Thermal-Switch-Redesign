@@ -347,23 +347,15 @@
     </div>
   </section>
 
-  <section class="description">
-    <h2>Why the older versions failed</h2>
-    <p>This is what each version leaves on the relay coil when it is cold. It needs to be under 18&nbsp;V.
-    The older boards used a TRIAC (an AC switch that stays on once triggered) as the main switch.</p>
-    <div class="scroll"><table>
-      <thead><tr><th>Version</th><th>Coil when cold</th><th>What was wrong</th></tr></thead>
-      <tbody>
-        <tr><td>Early drafts</td><td>about 244 V</td><td>The supply capacitor feeds the coil and resonates with it</td></tr>
-        <tr><td>V1.0</td><td>about 157 V</td><td>Same, with a 0.82 µF capacitor</td></tr>
-        <tr><td>V1.1</td><td>about 119 V</td><td>The MOSFETs that trigger the TRIAC were not tied to ground, so the TRIAC kept firing</td></tr>
-        <tr><td>V1.2</td><td>about 117 V</td><td>Supply current ran backwards through a MOSFET and fired the TRIAC</td></tr>
-        <tr><td>V1.3</td><td>about 67 V</td><td>Two pads had no copper connection, so it never switched</td></tr>
-        <tr><td>Rev 2_1</td><td>about 67 V</td><td>One switch pin not connected, and its drive was too weak</td></tr>
-        <tr class="good"><td>V3.2</td><td>about 3 V</td><td>Drops out</td></tr>
-      </tbody>
-    </table></div>
-    <p>The versions before V3 shared one mistake: the board's supply was a capacitor in series with the relay coil, so current flowed through the coil even with the switch open.</p>
+  <section class="description" id="museum">
+    <h2>Museum of failed designs</h2>
+    <p>None of the versions before V3 could work. Each one left far more than 18&nbsp;V on the relay when it was cold, so the alarm might never have gone off. V3.1 came close, but could still fail with a weak comparator chip.
+    The versions before V3 shared one mistake: the board's supply was a capacitor in series with the relay coil, so current flowed through the coil even with the switch open.</p>
+    <p style="margin-top:0.75rem"><a href="museum.html">Visit the museum</a> to see each board, the exact spot that failed, and why.</p>
+    <div class="pair" style="margin-top:1rem">
+      <figure><a href="museum.html#v1-1"><img style="background:none" src="images/museum/v1-1.png" width="1011" height="754" loading="lazy" alt="V1.1: the two circled pins were not connected to ground"></a><figcaption>V1.1: the TRIAC could not turn off.</figcaption></figure>
+      <figure><a href="museum.html#v1-3"><img style="background:none" src="images/museum/v1-3.png" width="1011" height="754" loading="lazy" alt="V1.3: the two circled pads have no copper connection"></a><figcaption>V1.3: two pads had no copper connection.</figcaption></figure>
+    </div>
   </section>
 
   <section class="description">

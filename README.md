@@ -11,7 +11,7 @@ A small two-wire electronic thermal switch for freeze protection. It replaces a 
 > **Status: V3.2 is designed, simulated and rule-checked. It has not been built or tested on real hardware yet.**
 > Every voltage and current on this page is calculated or simulated, not measured.
 >
-> **The design that was here before (V1.1) does not work.** Please don't build it. See [Why the older versions failed](#why-the-older-versions-failed).
+> **The design that was here before (V1.1) does not work.** Please don't build it. See the [Museum of failed designs](#museum-of-failed-designs).
 
 > [!WARNING]
 > This is a mains circuit. Every part of the board is live at 120 V, including the net named GND. It is a control, not a certified safety device.
@@ -106,25 +106,75 @@ To set it, after the board is coated and mounted:
 
 The trimmer is live at 120 V in use. Turn it only with the power off or on the isolated 24 V supply.
 
-## Why the older versions failed
+## Museum of failed designs
 
-The relay needs less than 18 V to be sure of dropping out. This is what each version leaves on the coil when it is cold. The older boards used a TRIAC (an AC switch that stays on once triggered) as the main switch, triggered through two small MOSFETs or an optocoupler (a light-coupled switch).
+**[Visit the museum](https://jgh163.github.io/STI-Thermal-Switch-Redesign/museum.html)** for bigger pictures and what each board taught.
 
-| Version | Coil when cold | What was wrong |
-|---|---|---|
-| Early drafts | about 244 V | The supply capacitor feeds the coil and resonates with it |
-| V1.0 | about 157 V | Same, with a 0.82 µF capacitor |
-| V1.1 (boards made) | about 119 V | The two MOSFETs that trigger the TRIAC were not tied to ground, so the TRIAC kept firing |
-| V1.2 | about 117 V | Ground fixed, but supply current ran backwards through a MOSFET into the TRIAC gate and fired it |
-| V1.3 (boards made) | about 67 V, warm or cold | The comparator's power pin and one ground pad had no copper connection |
-| Rev 2_1 | about 67 V, warm or cold | One switch pin was not connected, and an open-drain output was too weak to drive the optocoupler |
-| **V3.2** | **about 3 V** | **Drops out** |
+The relay needs less than 18 V to be sure of letting go. Every board before V3 powered itself through a capacitor, C2, in series with the relay coil. Its current flowed through the coil whether the switch was open or closed.
 
-V3.0 and V3.1 were steps toward V3.2. V3.1 should not be built either: with a weak but in-spec comparator, its relay could stay on when cold. V3.2 fixes that by raising R11 to 150 kΩ.
+![With the switch open, the old boards still fed the relay coil through capacitor C2. V3.2 only passes about 0.11 mA, so the relay lets go.](images/museum/fatal-path.svg)
 
-**The mistake the versions before V3 share:** the 5 V supply was a capacitor in series with the relay coil. Its current flowed through the coil whether the switch was open or closed. Even with every other fault fixed, a 0.1 µF capacitor still leaves about 67 V on this coil.
+Three of the parts below need a word of explanation. A photorelay is a solid-state switch turned on by light. A TRIAC is an AC switch that, once triggered, stays on until the current next drops to zero. An optotriac is a TRIAC triggered by light.
 
-These results come from tracing the circuits and copper in the design files, and from simulation and analysis. The old boards were not measured.
+The orange marks in the pictures show the exact spot that failed.
+
+### 1. Early drafts: more voltage than the line
+
+25 March 2026. Never finished as a board. **Relay when cold: about 244 V.**
+
+C2 still feeds the relay coil when the photorelay is open. C2 and the coil also resonate, so the coil gets about twice the line voltage.
+
+### 2. V1.0: the big capacitor
+
+<img src="images/museum/v1-0.png" width="420" alt="Top of the V1.0 board with the outline of capacitor C2 marked. It covers about half of the board.">
+
+26 to 27 March 2026. Laid out, never made. **Relay when cold: about 157 V.**
+
+The photorelay opens as it should, but C2 sits across it and carries about 15 mA into the coil. That is more than the relay's normal 11.7 mA. Marked: the outline of C2, the capacitor that kept the relay on.
+
+### 3. V1.1: the transistors with no ground
+
+<img src="images/museum/v1-1.png" width="420" alt="Bottom of the V1.1 board with one pin of Q1 and one pin of Q2 circled.">
+
+27 March to 5 April 2026. Bare boards made. **Relay when cold: about 119 V.**
+
+The source pins of Q1 and Q2 connect only to each other, not to the board's ground. The comparator can't turn them off, so the TRIAC keeps firing and the relay gets almost full power. Marked: the source pins of Q1 and Q2.
+
+### 4. V1.2: the backwards current
+
+<img src="images/museum/v1-2.png" width="420" alt="Bottom of the V1.2 board with transistor Q2 and the gate pin of TRIAC D1 circled.">
+
+5 to 10 April 2026. Laid out, never made. **Relay when cold: about 117 V.**
+
+Current from the C2 supply now flows backwards through Q2 into the gate of the TRIAC, D1, and fires it anyway. Even with that path blocked, C2 and C4 (the capacitor that feeds the TRIAC's gate) would still leave about 91 V. Marked: Q2, and the gate pin of the TRIAC D1.
+
+### 5. V1.3: the two missing connections
+
+<img src="images/museum/v1-3.png" width="420" alt="Top of the V1.3 board with pin 5 of U1 and one pad of R5 circled.">
+
+10 to 11 April 2026. Bare boards made. **Relay when cold: about 67 V, and the same when warm.**
+
+Two pads have no copper connection: the power pin of the comparator U1, and the ground side of R5. The switch never turns on, so warm and cold look the same. With both connected, C2 would still leave about 67 V when cold. Marked: U1 pin 5 (power) and the ground pad of R5.
+
+### 6. Rev 2_1: the weak push
+
+<img src="images/museum/rev-2-1.png" width="420" alt="Bottom of the Rev 2_1 board with resistor R10 and pin 4 of U2 circled.">
+
+28 April 2026. Laid out, never made. **Relay when cold: about 67 V, and the same when warm.**
+
+The MAX6509 temperature switch chip can only pull its output down, so R10 (100 kΩ) has to light the LED inside the optotriac U2. It gives only about 0.04 mA, far too little. One of U2's two switch pins isn't connected either. Marked: R10, and pin 4 of U2.
+
+### 7. V3.1: the near miss
+
+<img src="images/museum/v3-1.png" width="420" alt="Bottom of the V3.1 board with resistor R11 circled.">
+
+December 2026. Caught in review, never made. **Relay when cold: about 3 V with a strong comparator, about 29 V with a typical one if powered up cold, 113 V with a weak one.**
+
+R11 was only 10 kΩ. If the comparator U1 is as weak as its datasheet allows, it can't pull the MOSFET gates low against R11, and the relay stays on. V3.2 fixes this with 150 kΩ. Marked: R11, the one resistor that mattered.
+
+V3.0, the same circuit without the trimmer, had the same R11 fault and was also replaced before it was made. Please don't build any of these.
+
+These results come from tracing the circuits and copper in the design files, and from simulation. The old boards were not measured. Some parts, including Q1 and Q2 on V1.1 and V1.2, are missing from the pictures because their 3D models are no longer available.
 
 ## How V3.2 was checked
 
@@ -155,6 +205,7 @@ The first V3.2 boards are planned with R8 = 1.3 MΩ. The next version uses 1.2 M
 |---|---|
 | `index.html` | The web page with the 3D viewer |
 | `board.glb` | 3D model of V3.2 (the two wire tabs are not shown) |
+| `museum.html` | The museum of failed designs |
 | `images/` | Board pictures and the simulation plot |
 
 The real Q1 and Q2 have no centre lead, although the pictures show one.

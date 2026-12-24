@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Museum of failed designs · STI Thermal Switch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0b0e14;
+      --surface:   #111620;
+      --border:    #1e2a3a;
+      --accent:    #00d4ff;
+      --accent2:   #ff6b35;
+      --text:      #c8d8e8;
+      --muted:     #8ba1b3;
+      --mono:      'Share Tech Mono', monospace;
+      --sans:      'Barlow', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-weight: 300;
+    }
+
+    /* ── grid noise background ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    /* ── header ── */
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .subtitle {
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.6;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--muted);
+    }
+
+    .chip.hot { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── viewer card ── */
+    .viewer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.3);
+    }
+
+    .viewer-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .viewer-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 540px;
+      background-color: #0d111a;
+      --poster-color: transparent;
+    }
+
+    /* ── specs grid ── */
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 1.5rem;
+    }
+
+    .spec {
+      background: var(--surface);
+      padding: 1rem 1.2rem;
+    }
+
+    .spec-label {
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .spec-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .spec-value.accent { color: var(--accent); }
+    .spec-value.accent2 { color: var(--accent2); }
+
+    /* ── description ── */
+    .description {
+      margin-top: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.4rem 1.6rem;
+      line-height: 1.75;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .description h2 {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .description p + p { margin-top: 0.75rem; }
+
+    /* ── footer ── */
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    footer span {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* fade-in on load */
+    .wrap { animation: fadeUp 0.6s ease both; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  
+    /* ── added for V3.2 ── */
+    .notice { border: 1px solid var(--accent2); border-radius: 6px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; line-height: 1.6; font-size: 0.95rem; background: var(--surface); }
+    .notice strong { color: #fff; }
+    .description { font-size: 0.95rem; }
+    .description h2 { font-size: 0.85rem; }
+    .description ol, .description ul { padding-left: 1.3rem; }
+    .description li + li { margin-top: 0.5rem; }
+    .description strong { color: #fff; font-weight: 600; }
+    .description * + ul, .description * + ol, .description ul + p, .description * + .scroll { margin-top: 0.75rem; }
+    .description img { width: 100%; height: auto; display: block; border-radius: 4px; background: #fff; }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+    .scroll { overflow-x: auto; }
+    .scroll + p { margin-top: 0.75rem; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    tr.good td { color: #fff; font-weight: 600; }
+    .chip, .spec-label, footer span { font-size: 0.75rem; }
+    .description a, footer a { text-decoration: underline; }
+    .caption { color: var(--muted); font-size: 0.85rem; padding: 0.7rem 1.1rem; border-top: 1px solid var(--border); }
+    @media (max-width: 600px) { model-viewer { height: 360px; } }
+    @media (prefers-reduced-motion: reduce) { .wrap { animation: none; } }
+    .description + .exhibit { margin-top: 1.5rem; }
+    .exhibit { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1.5rem; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); overflow: hidden; }
+    .exhibit .case { background: var(--bg); border-right: 1px solid var(--border); padding: 1.2rem; display: flex; flex-direction: column; justify-content: center; gap: 0.8rem; }
+    .exhibit .case img { width: 100%; height: auto; display: block; }
+    .exhibit .case p { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+    .empty { border: 2px dashed var(--border); border-radius: 6px; min-height: 180px; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 1rem; }
+    .placard { padding: 1.4rem 1.5rem; line-height: 1.6; font-size: 0.95rem; }
+    .placard .no { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+    .placard h2 { color: #fff; font-size: 1.35rem; line-height: 1.25; margin: 0.15rem 0 0.2rem; letter-spacing: 0; text-transform: none; }
+    .placard .when { color: var(--muted); font-size: 0.88rem; }
+    .placard .volts { color: var(--accent2); font-weight: 600; font-size: 1.05rem; margin: 0.8rem 0; }
+    .placard dt { color: #fff; font-weight: 600; margin-top: 0.7rem; }
+    .placard dd { margin: 0; }
+    .bars { display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 0.9rem; align-items: center; margin-top: 1rem; font-size: 0.92rem; }
+    .track { position: relative; height: 1.7rem; margin-right: 4.2rem; }
+    .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent2); border-radius: 0 4px 4px 0; }
+    .fill.ok { background: var(--accent); }
+    .track b { position: absolute; top: 0.1rem; color: #fff; font-weight: 600; white-space: nowrap; padding-left: 0.5rem; }
+    .track::after { content: ""; position: absolute; left: 7.2%; top: -0.3rem; bottom: -0.3rem; border-left: 2px dashed #fff; }
+    @media (max-width: 760px) { .exhibit { grid-template-columns: 1fr; } .exhibit .case { border-right: 0; border-bottom: 1px solid var(--border); } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="badge">// STI Thermal Switch</div>
+      <h1>Museum of <span>failed</span> designs</h1>
+      <p class="subtitle">Every version before V3.2, the exact spot where it went wrong, and what it taught.
+        <a href="index.html" style="color:var(--accent);text-decoration:underline">Back to V3.2</a></p>
+    </div>
+  </header>
+
+  <main>
+  <section class="description">
+    <h2>The mistake the older boards share</h2>
+    <p>The relay has to let go when it gets cold. It is only sure to do that below <strong>18&nbsp;V</strong>.
+    Every board before V3 powered itself through a capacitor, C2, in series with the relay coil, so current kept flowing through the coil even with the switch open.</p>
+    <figure class="scroll"><img src="images/museum/fatal-path.svg" width="900" height="400" style="background:none;min-width:640px" alt="With the switch open, the old boards still fed the relay coil through capacitor C2. V3.2 only passes about 0.11 mA, so the relay lets go."></figure>
+  </section>
+
+  <section class="description">
+    <h2>Voltage left on the relay when cold</h2>
+    <p>The dashed line is 18&nbsp;V. Anything past it can fail to raise the alarm.</p>
+    <div class="bars">
+      <span>Early drafts</span><div class="track"><div class="fill" style="width:97.6%"></div><b style="left:97.6%">244 V</b></div>
+      <span>V1.0</span><div class="track"><div class="fill" style="width:62.8%"></div><b style="left:62.8%">157 V</b></div>
+      <span>V1.1</span><div class="track"><div class="fill" style="width:47.6%"></div><b style="left:47.6%">119 V</b></div>
+      <span>V1.2</span><div class="track"><div class="fill" style="width:46.8%"></div><b style="left:46.8%">117 V</b></div>
+      <span>V1.3</span><div class="track"><div class="fill" style="width:26.8%"></div><b style="left:26.8%">67 V</b></div>
+      <span>Rev 2_1</span><div class="track"><div class="fill" style="width:26.8%"></div><b style="left:26.8%">67 V</b></div>
+      <span>V3.1 (weak part)</span><div class="track"><div class="fill" style="width:45.2%"></div><b style="left:45.2%">113 V</b></div>
+      <span>V3.2</span><div class="track"><div class="fill ok" style="width:1.2%"></div><b style="left:7.8%">3 V</b></div>
+    </div>
+  </section>
+
+  <section class="exhibit" id="drafts">
+    <div class="case">
+      <div class="empty">Empty case: the board was never finished</div>
+    </div>
+    <div class="placard">
+      <p class="no">Exhibit 1 · Early drafts</p>
+      <h2>More voltage than the line</h2>
+      <p class="when">25 March 2026 · Never finished as a board</p>
+      <p class="volts">Relay when cold: about 244 V</p>
+      <dl>
+        <dt>The idea</dt><dd>A thermistor and comparator drive a photorelay (a solid-state switch turned on by light). A 0.33 µF capacitor, C2, feeds the board's own 5 V supply.</dd>
+        <dt>Why it failed</dt><dd>C2 still feeds the relay coil when the photorelay is open. C2 and the coil also resonate, so the coil gets about twice the line voltage.</dd>
+        <dt>The lesson</dt><dd>A capacitor in series with a coil can raise the voltage instead of lowering it.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="exhibit" id="v1-0">
+    <div class="case">
+      <img src="images/museum/v1-0.png" width="1011" height="754" loading="lazy" alt="Top of the V1.0 board with the outline of capacitor C2 marked. It covers about half of the board.">
+      <p>Marked: the outline of C2, the capacitor that kept the relay on.</p>
+    </div>
+    <div class="placard">
+      <p class="no">Exhibit 2 · V1.0</p>
+      <h2>The big capacitor</h2>
+      <p class="when">26 to 27 March 2026 · Laid out, never made</p>
+      <p class="volts">Relay when cold: about 157 V</p>
+      <dl>
+        <dt>The idea</dt><dd>The same photorelay idea on a real board layout, with C2 raised to 0.82 µF.</dd>
+        <dt>Why it failed</dt><dd>The photorelay opens as it should, but C2 sits across it and carries about 15 mA into the coil. That is more than the relay's normal 11.7 mA.</dd>
+        <dt>The lesson</dt><dd>Check what flows through the load when the switch is open, not just when it is closed.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="exhibit" id="v1-1">
+    <div class="case">
+      <img src="images/museum/v1-1.png" width="1011" height="754" loading="lazy" alt="Bottom of the V1.1 board with one pin of Q1 and one pin of Q2 circled.">
+      <p>Marked: the source pins of Q1 and Q2.</p>
+    </div>
+    <div class="placard">
+      <p class="no">Exhibit 3 · V1.1</p>
+      <h2>The transistors with no ground</h2>
+      <p class="when">27 March to 5 April 2026 · Bare boards made</p>
+      <p class="volts">Relay when cold: about 119 V</p>
+      <dl>
+        <dt>The idea</dt><dd>A TRIAC (an AC switch that, once triggered, stays on until the current next drops to zero) replaces the photorelay. Two small MOSFETs, Q1 and Q2, trigger it. C2 drops to 0.1 µF.</dd>
+        <dt>Why it failed</dt><dd>The source pins of Q1 and Q2 connect only to each other, not to the board's ground. The comparator can't turn them off, so the TRIAC keeps firing and the relay gets almost full power.</dd>
+        <dt>The lesson</dt><dd>A MOSFET responds to the voltage between its gate and its source. If the source floats, the driver can't be sure of turning it off.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="exhibit" id="v1-2">
+    <div class="case">
+      <img src="images/museum/v1-2.png" width="1011" height="754" loading="lazy" alt="Bottom of the V1.2 board with transistor Q2 and the gate pin of TRIAC D1 circled.">
+      <p>Marked: Q2, and the gate pin of the TRIAC D1.</p>
+    </div>
+    <div class="placard">
+      <p class="no">Exhibit 4 · V1.2</p>
+      <h2>The backwards current</h2>
+      <p class="when">5 to 10 April 2026 · Laid out, never made</p>
+      <p class="volts">Relay when cold: about 117 V</p>
+      <dl>
+        <dt>The idea</dt><dd>The V1.1 fault was found: the sources of Q1 and Q2 now go to ground.</dd>
+        <dt>Why it failed</dt><dd>Current from the C2 supply now flows backwards through Q2 into the gate of the TRIAC, D1, and fires it anyway. Even with that path blocked, C2 and C4 (the capacitor that feeds the TRIAC's gate) would still leave about 91 V.</dd>
+        <dt>The lesson</dt><dd>An ordinary MOSFET only blocks current in one direction. Its built-in diode can conduct the other way even when it is off.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="exhibit" id="v1-3">
+    <div class="case">
+      <img src="images/museum/v1-3.png" width="1011" height="754" loading="lazy" alt="Top of the V1.3 board with pin 5 of U1 and one pad of R5 circled.">
+      <p>Marked: U1 pin 5 (power) and the ground pad of R5.</p>
+    </div>
+    <div class="placard">
+      <p class="no">Exhibit 5 · V1.3</p>
+      <h2>The two missing connections</h2>
+      <p class="when">10 to 11 April 2026 · Bare boards made</p>
+      <p class="volts">Relay when cold: about 67 V, and the same when warm</p>
+      <dl>
+        <dt>The idea</dt><dd>An optotriac (a TRIAC triggered by light) replaces the TRIAC and its two MOSFETs, which removes both earlier faults.</dd>
+        <dt>Why it failed</dt><dd>Two pads have no copper connection: the power pin of the comparator U1, and the ground side of R5. The switch never turns on, so warm and cold look the same. With both connected, C2 would still leave about 67 V when cold.</dd>
+        <dt>The lesson</dt><dd>Check that every pad has its copper connection before ordering.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="exhibit" id="rev-2-1">
+    <div class="case">
+      <img src="images/museum/rev-2-1.png" width="1011" height="754" loading="lazy" alt="Bottom of the Rev 2_1 board with resistor R10 and pin 4 of U2 circled.">
+      <p>Marked: R10, and pin 4 of U2.</p>
+    </div>
+    <div class="placard">
+      <p class="no">Exhibit 6 · Rev 2_1</p>
+      <h2>The weak push</h2>
+      <p class="when">28 April 2026 · Laid out, never made</p>
+      <p class="volts">Relay when cold: about 67 V, and the same when warm</p>
+      <dl>
+        <dt>The idea</dt><dd>A MAX6509 temperature switch chip replaces the thermistor and comparator, which makes a much simpler board. The label on its other side still says V1.3.</dd>
+        <dt>Why it failed</dt><dd>The MAX6509 temperature switch chip can only pull its output down, so R10 (100 kΩ) has to light the LED inside the optotriac U2. It gives only about 0.04 mA, far too little. One of U2's two switch pins isn't connected either.</dd>
+        <dt>The lesson</dt><dd>An open-drain output needs a pull-up strong enough for whatever it drives.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="exhibit" id="v3-1">
+    <div class="case">
+      <img src="images/museum/v3-1.png" width="1011" height="754" loading="lazy" alt="Bottom of the V3.1 board with resistor R11 circled.">
+      <p>Marked: R11, the one resistor that mattered.</p>
+    </div>
+    <div class="placard">
+      <p class="no">Exhibit 7 · V3.1</p>
+      <h2>The near miss</h2>
+      <p class="when">December 2026 · Caught in review, never made</p>
+      <p class="volts">Relay when cold: about 3 V with a strong comparator, about 29 V with a typical one if powered up cold, 113 V with a weak one</p>
+      <dl>
+        <dt>The idea</dt><dd>A new circuit with no supply capacitor feeding the coil. With a strong comparator chip, the relay lets go.</dd>
+        <dt>Why it failed</dt><dd>R11 was only 10 kΩ. If the comparator U1 is as weak as its datasheet allows, it can't pull the MOSFET gates low against R11, and the relay stays on. V3.2 fixes this with 150 kΩ.</dd>
+        <dt>The lesson</dt><dd>Test the design with parts at their guaranteed limits, not just typical ones.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="description">
+    <h2>How these were worked out</h2>
+    <p>The faults come from tracing the circuits and copper in the old design files. The voltages come from simulating each circuit with the real relay's coil. The old boards were not measured.
+    Some parts, including Q1 and Q2 on V1.1 and V1.2, are missing from the pictures because their 3D models are no longer available.</p>
+    <p style="margin-top:0.75rem">V3.0, the same circuit without the trimmer, had the same R11 fault. It was replaced before it was made and has no exhibit of its own. <strong>V3.2 is not built or tested on hardware yet either.</strong></p>
+  </section>
+  </main>
+
+  <footer>
+    <span>Jgh163 · STI-Thermal-Switch-Redesign</span>
+    <span><a href="index.html">V3.2</a> · <a href="https://github.com/Jgh163/STI-Thermal-Switch-Redesign">GitHub repo</a></span>
+  </footer>
+
+</div>
+</body>
+</html>
